@@ -13,11 +13,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\Usuario Invitado\\RiderProjects\\UserStory-C-\\Clinica-Salud\\ConsoleApp\\ConsoleApp.csproj",
+      "projectUniqueName": "C:\\Users\\Usuario Invitado\\Desktop\\UserStory-C-\\Clinica-Salud\\ConsoleApp\\ConsoleApp.csproj",
       "projectName": "ConsoleApp",
-      "projectPath": "C:\\Users\\Usuario Invitado\\RiderProjects\\UserStory-C-\\Clinica-Salud\\ConsoleApp\\ConsoleApp.csproj",
+      "projectPath": "C:\\Users\\Usuario Invitado\\Desktop\\UserStory-C-\\Clinica-Salud\\ConsoleApp\\ConsoleApp.csproj",
       "packagesPath": "C:\\Users\\Usuario Invitado\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\Usuario Invitado\\RiderProjects\\UserStory-C-\\Clinica-Salud\\ConsoleApp\\obj\\",
+      "outputPath": "C:\\Users\\Usuario Invitado\\Desktop\\UserStory-C-\\Clinica-Salud\\ConsoleApp\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\Usuario Invitado\\AppData\\Roaming\\NuGet\\NuGet.Config"
