@@ -2,7 +2,9 @@ using ConsoleApp.Interfaces;
 
 namespace ConsoleApp.Models;
 
-public class Paciente : IRegistrable
+// Paciente usa interfaces porque puede participar en capacidades independientes:
+// registrarse en el sistema y recibir notificaciones sin depender de una jerarquia rigida.
+public class Paciente : IRegistrable, INotificable
 {
     private int _id;
     private string _nombre;
@@ -113,6 +115,11 @@ public class Paciente : IRegistrable
     public void Registrar()
     {
         Console.WriteLine($"Paciente registrado: {Nombre}");
+    }
+
+    public void EnviarNotificacion(string mensaje)
+    {
+        Console.WriteLine($"Recordatorio para {Nombre} al telefono {ObtenerTelefonoProtegido()}: {mensaje}");
     }
 
     private string ObtenerTelefonoProtegido()

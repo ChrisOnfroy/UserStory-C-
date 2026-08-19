@@ -1,8 +1,9 @@
+using ConsoleApp.Interfaces;
 using ConsoleApp.Models;
 
 namespace ConsoleApp.Services.Veterinarios;
 
-public class ConsultaGeneral : ServicioVeterinario
+public class ConsultaGeneral : ServicioVeterinario, IAtendible
 {
     public ConsultaGeneral()
         : base("Consulta general")

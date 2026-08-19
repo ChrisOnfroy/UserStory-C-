@@ -7,6 +7,16 @@ classDiagram
         +Registrar() void
     }
 
+    class INotificable {
+        <<interface>>
+        +EnviarNotificacion(mensaje) void
+    }
+
+    class IAtendible {
+        <<interface>>
+        +Atender(paciente, mascota) void
+    }
+
     class Animal {
         #_nombre string
         #_edad int
@@ -63,8 +73,20 @@ classDiagram
         +Atender(paciente, mascota) void
     }
 
+    class MascotaNoEncontradaException {
+        +NombreMascota string
+    }
+
+    class ErrorLogger {
+        +Registrar(exception, contexto) void
+    }
+
     IRegistrable <|.. Paciente
     IRegistrable <|.. Mascota
+    INotificable <|.. Paciente
+    IAtendible <|.. ServicioVeterinario
+    IAtendible <|.. ConsultaGeneral
+    IAtendible <|.. Vacunacion
     Animal <|-- Mascota
     Paciente "1" o-- "1..*" Mascota : tiene
     Mascota --> Paciente : dueno
@@ -72,4 +94,5 @@ classDiagram
     ServicioVeterinario <|-- Vacunacion
     ServicioVeterinario --> Paciente : atiende
     ServicioVeterinario --> Mascota : atiende
+    MascotaNoEncontradaException --|> Exception
 ```

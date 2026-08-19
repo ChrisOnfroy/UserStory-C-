@@ -1,8 +1,9 @@
+using ConsoleApp.Interfaces;
 using ConsoleApp.Models;
 
 namespace ConsoleApp.Services.Veterinarios;
 
-public class Vacunacion : ServicioVeterinario
+public class Vacunacion : ServicioVeterinario, IAtendible
 {
     public Vacunacion()
         : base("Vacunacion")

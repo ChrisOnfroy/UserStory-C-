@@ -1,3 +1,5 @@
+using ConsoleApp.Exceptions;
+using ConsoleApp.Interfaces;
 using ConsoleApp.Models;
 using ConsoleApp.Services.Veterinarios;
 
@@ -138,6 +140,37 @@ public class PacienteService
         }
     }
 
+    public void BuscarMascotaEnPaciente(List<Paciente> pacientes)
+    {
+        Console.WriteLine("\n--- Buscar mascota con excepcion personalizada ---");
+
+        try
+        {
+            int id = LeerEntero("Ingrese el ID del paciente: ");
+            string nombreMascota = LeerTexto("Nombre de la mascota: ", "El nombre de la mascota no puede estar vacio.");
+            Paciente? paciente = pacientes.FirstOrDefault(p => p.Id == id);
+
+            if (paciente == null)
+            {
+                Console.WriteLine("Paciente no encontrado.");
+                return;
+            }
+
+            Mascota mascota = BuscarMascotaPorNombre(paciente, nombreMascota);
+            Console.WriteLine("Mascota encontrada:");
+            mascota.MostrarInformacion();
+        }
+        catch (MascotaNoEncontradaException exception)
+        {
+            ErrorLogger.Registrar(exception, "Busqueda de mascota");
+            Console.WriteLine("Revise el nombre de la mascota e intentelo de nuevo.");
+        }
+        finally
+        {
+            Console.WriteLine("La busqueda de mascota finalizo.");
+        }
+    }
+
     public void MostrarDemoPoo()
     {
         Console.WriteLine("\n--- Demo POO: objetos, relaciones, polimorfismo y abstraccion ---");
@@ -156,6 +189,12 @@ public class PacienteService
             mascota.Registrar();
         }
 
+        Console.WriteLine("\nMultiples interfaces en una misma clase:");
+        IRegistrable registrable = pacienteDemo;
+        INotificable notificable = pacienteDemo;
+        registrable.Registrar();
+        notificable.EnviarNotificacion("Tiene una cita veterinaria programada para manana.");
+
         Console.WriteLine("\nPolimorfismo por sobrescritura de EmitirSonido():");
         List<Animal> animales = pacienteDemo.Mascotas.Cast<Animal>().ToList();
         foreach (Animal animal in animales)
@@ -168,15 +207,48 @@ public class PacienteService
         pacienteDemo.MostrarInformacion(true);
 
         Console.WriteLine("\nAbstraccion con ServicioVeterinario:");
-        List<ServicioVeterinario> servicios = new List<ServicioVeterinario>
+        List<IAtendible> servicios = new List<IAtendible>
         {
             new ConsultaGeneral(),
             new Vacunacion()
         };
 
-        foreach (ServicioVeterinario servicio in servicios)
+        foreach (IAtendible servicio in servicios)
         {
             servicio.Atender(pacienteDemo, pacienteDemo.Mascotas.First());
+        }
+    }
+
+    public void MostrarDemoExcepcionesYDebug()
+    {
+        Console.WriteLine("\n--- Demo de depuracion y manejo estructurado de excepciones ---");
+        Console.WriteLine("Puntos sugeridos de breakpoint:");
+        Console.WriteLine("1. Antes de llamar a ProvocarDivisionEntreCero().");
+        Console.WriteLine("2. Dentro del catch DivideByZeroException.");
+        Console.WriteLine("3. Dentro del finally para confirmar que siempre se ejecuta.");
+
+        try
+        {
+            int numerador = 10;
+            int denominador = 0;
+
+            // Error forzado para practicar depuracion: inspeccione numerador y denominador antes de continuar.
+            int resultado = ProvocarDivisionEntreCero(numerador, denominador);
+            Console.WriteLine($"Resultado: {resultado}");
+        }
+        catch (DivideByZeroException exception)
+        {
+            ErrorLogger.Registrar(exception, "Demo de depuracion");
+            Console.WriteLine("No es posible dividir entre cero. Corrija el denominador durante la depuracion.");
+        }
+        catch (Exception exception)
+        {
+            ErrorLogger.Registrar(exception, "Error inesperado en demo de depuracion");
+            Console.WriteLine("Ocurrio un error inesperado durante la demo.");
+        }
+        finally
+        {
+            Console.WriteLine("Finally: limpieza de recursos o cierre de operaciones temporales.");
         }
     }
 
@@ -332,6 +404,23 @@ public class PacienteService
         return mascota.Especie.Equals(especie, StringComparison.OrdinalIgnoreCase);
     }
 
+    private static Mascota BuscarMascotaPorNombre(Paciente paciente, string nombreMascota)
+    {
+        Mascota? mascota = paciente.Mascotas.FirstOrDefault(m => m.Nombre.Equals(nombreMascota, StringComparison.OrdinalIgnoreCase));
+
+        if (mascota == null)
+        {
+            throw new MascotaNoEncontradaException(nombreMascota);
+        }
+
+        return mascota;
+    }
+
+    private static int ProvocarDivisionEntreCero(int numerador, int denominador)
+    {
+        return numerador / denominador;
+    }
+
     private static void MostrarResumenPacientes(string titulo, IEnumerable<Paciente> pacientes)
     {
         Console.WriteLine($"\n{titulo}:");
@@ -371,19 +460,41 @@ public class PacienteService
 
     private static int LeerEntero(string mensaje)
     {
-        int valor;
-
         while (true)
         {
-            Console.Write(mensaje);
-            string? entrada = Console.ReadLine();
-
-            if (int.TryParse(entrada, out valor) && valor >= 0)
+            try
             {
+                Console.Write(mensaje);
+                string? entrada = Console.ReadLine();
+                int valor = int.Parse(entrada ?? string.Empty);
+
+                if (valor < 0)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(valor), "El numero no puede ser negativo.");
+                }
+
                 return valor;
             }
-
-            Console.WriteLine("Ingrese un numero entero valido mayor o igual a cero.");
+            catch (FormatException exception)
+            {
+                ErrorLogger.Registrar(exception, "Entrada numerica invalida");
+                Console.WriteLine("Ingrese un numero entero valido.");
+            }
+            catch (OverflowException exception)
+            {
+                ErrorLogger.Registrar(exception, "Entrada numerica fuera de rango");
+                Console.WriteLine("El numero ingresado es demasiado grande.");
+            }
+            catch (ArgumentOutOfRangeException exception)
+            {
+                ErrorLogger.Registrar(exception, "Entrada numerica negativa");
+                Console.WriteLine("Ingrese un numero mayor o igual a cero.");
+            }
+            finally
+            {
+                // Finally confirma que se ejecuta una accion de cierre despues de cada intento de lectura.
+                Console.WriteLine("Validacion de entrada finalizada.");
+            }
         }
     }
 }

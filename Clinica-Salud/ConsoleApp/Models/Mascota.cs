@@ -2,6 +2,8 @@ using ConsoleApp.Interfaces;
 
 namespace ConsoleApp.Models;
 
+// Mascota hereda de Animal para reutilizar estado comun y tambien implementa
+// IRegistrable para poder registrarse igual que otras entidades del sistema.
 public class Mascota : Animal, IRegistrable
 {
     private string _raza = string.Empty;
